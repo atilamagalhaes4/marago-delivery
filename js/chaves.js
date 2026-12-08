@@ -1,0 +1,54 @@
+const CHAVES = {
+ "atilaadm": [
+  "5a089826a5f10b804085ddda",
+  "4f0635b1d359529357a8307b30f44bc81d9de2096618225bbb6bcb756416c389"
+ ],
+ "fornodocais": [
+  "0a28ad28101f6e4ea6317c13",
+  "c5b309175358277b957e846642ea07d4a417d1263fa0101c058e76154c22a93e"
+ ],
+ "trapiche": [
+  "05322b9c2051cfdaadf4d91b",
+  "6accf1345086330af39a94d2463a4e2197f1c2ba2688d495d3dc4900af929058"
+ ],
+ "mareroxa": [
+  "aea6dcf72c26c134f42a722a",
+  "2241b2095442aaeccb7b369bde1c5d0388e660cf8b6b5bd9259f6489c67fb3b5"
+ ],
+ "nalva": [
+  "c49b2e54042d1f25b7640f5c",
+  "5ed50812a9be6c8cf45394c40e3e87eaa04d3fe9ff78b5fda00ae875190107e3"
+ ],
+ "panela": [
+  "be2eb253d3d06212a2412660",
+  "bc48c1791dc33953d73bdcf57ab129cc1dfe63b4934aa4e2f5c72787a199287b"
+ ],
+ "nami": [
+  "0cc24cfdadcdeabd3a37bb8f",
+  "2e9de311ef497cdc2b0f9e7e71221132949f2d3ad8512fc9a2e423366d90b0a9"
+ ],
+ "docecareta": [
+  "c64b0063f73da190866b9c76",
+  "4c9fd3999004efec2dcfbe1f766f6dff8c78566f65eaeb29f0d82a0d1e49edde"
+ ],
+ "pastelporto": [
+  "00ca27307dbeac9f51ebc568",
+  "50e092b4c181e154462d43db355146930304c5e3b59d8c508b846b8fc525caf5"
+ ],
+ "brasaboa": [
+  "bdac98306aebe658ea3b2299",
+  "8bc084470af79384239fd9e79813a121c592398c3dae884481ed8d4d7e8e2e3c"
+ ],
+ "saveiro": [
+  "635f10a142ad0719248b27bd",
+  "8fe57b508a6757659f258ef3f7c71fd2bf2df48b67d7c16e4ec5594a9f5b7076"
+ ],
+ "bia": [
+  "14da3ad8e80344113b0dd700",
+  "6dfe15aa4df0e9df259ffef235980f26e29c7c94ea27b5b23798c8fff4badb49"
+ ],
+ "joao": [
+  "affe14cddd2c4032ca95a705",
+  "480be880242c51c0cb4d7d8ade9bc43e49229b6f7dc60d2116c7d7e6b7b9ba10"
+ ]
+};
