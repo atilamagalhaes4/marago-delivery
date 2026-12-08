@@ -1,4 +1,4 @@
-# Maragô
+# Maragogipe Food
 
 Demonstração de um site de delivery para Maragogipe (BA): várias lojas em um lugar só, cada uma com sua conta.
 
@@ -8,7 +8,7 @@ Demonstração de um site de delivery para Maragogipe (BA): várias lojas em um 
 
 - **Cliente:** buscar, filtrar, favoritar, montar o pedido com complementos (tamanho, itens grátis, meio a meio), usar cupom, escolher entrega ou retirada, acompanhar, conversar com a loja, avaliar e pedir de novo.
 - **Empresa:** receber e andar com os pedidos, editar cardápio, fotos, complementos, cor, capa, horário e cupons, responder clientes e pedir anúncios. Também pode comprar das outras lojas.
-- **Administração:** aprovar lojas e anúncios, ordenar as fachadas da tela inicial, gerenciar contas, limitar o tamanho das fotos e fazer cópia de segurança.
+- **Administração:** aprovar lojas e anúncios, ordenar os banners da tela inicial, gerenciar contas, limitar o tamanho das fotos e fazer cópia de segurança.
 
 ## Como funciona
 

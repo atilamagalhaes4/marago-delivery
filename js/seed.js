@@ -70,8 +70,8 @@ function criarSemente() {
         p('Tigelas prontas', 'Tigela tropical', 24, 'acai-tropical', 'Açaí, kiwi, morango, banana e canudo de biscoito.', [calda, premium], { de: 29 }),
         p('Tigelas prontas', 'Tigela morango e coco', 25, 'acai-morango', 'Morango, mirtilo e lascas de coco.', [calda, premium]),
         p('Tigelas prontas', 'Tigela banana e granola', 21, 'acai-banana', 'Muita banana, granola e leite em pó.', [calda, premium]),
-        p('Tigelas prontas', 'Açaí com tudo à parte', 27, 'acai-separado', 'Os complementos vão em potinhos separados.', [acomp, premium]),
-        p('Gelados', 'Vitamina de frutas vermelhas', 15, 'smoothie', '400 ml de frutas batidas com iogurte.'),
+        p('Tigelas prontas', 'Tigela manga e coco', 27, 'acai-separado', 'Açaí, manga, frutas secas e coco ralado.', [acomp, premium]),
+        p('Tigelas prontas', 'Tigela de frutas vermelhas', 15, 'smoothie', 'Amora, framboesa e mirtilo sobre o açaí.'),
         p('Gelados', 'Sorvete de casquinha', 9, 'casquinha', 'Duas bolas.', [g('Sabores', 1, 2, ['Morango', 'Creme', 'Chocolate', 'Mangaba', 'Umbu'])])] },
     { id: 'tabuleiro-da-nalva', login: 'nalva', nome: 'Tabuleiro da Nalva', cat: 'Baiana', cor: '#F2B705', glifo: 'acaraje', frete: 4, min: 15, tempo: [20, 35], abre: '15:00', fecha: '21:30', bairro: 'Praça da Matriz',
       sobre: 'Acarajé frito na hora, no dendê de verdade.',
@@ -99,7 +99,7 @@ function criarSemente() {
         p('Combinados', 'Combinado do barco, 40 peças', 98, 'sushi-combinado', 'Uramakis, niguiris e hossomakis. Serve 2 pessoas.', [sushiEx], { de: 119 }),
         p('Rolinhos', 'Uramaki de salmão, 8 un.', 32, 'uramaki', 'Salmão, cream cheese e ovas.', [sushiEx]),
         p('Rolinhos', 'Uramaki misto, 8 un.', 29, 'uramaki-mix', 'Salmão e atum com gergelim.', [sushiEx]),
-        p('Rolinhos', 'Temaki', 27, 'temaki', 'Cone de alga recheado.', [g('Recheio', 1, 1, ['Salmão com cream cheese', 'Atum', 'Camarão', 'Legumes']), sushiEx]),
+        p('Peixes', 'Seleção do chef, 8 un.', 39, 'temaki', 'Niguiris de salmão, atum e camarão.', [sushiEx]),
         p('Peixes', 'Niguiri variado, 10 un.', 42, 'niguiri', 'Salmão, camarão e omelete.', [sushiEx]),
         p('Peixes', 'Sashimi, 15 fatias', 54, 'sashimi', 'Salmão, atum e peixe branco.', [sushiEx]),
         p('Quentes', 'Yakisoba', 34, 'yakisoba', 'Macarrão salteado com legumes.', [g('Proteína', 1, 1, ['Frango', 'Carne', ['Camarão', 9], 'Só legumes'])]),
@@ -170,7 +170,7 @@ function criarSemente() {
   const dia = n => new Date(agora + n * D).toISOString().slice(0, 10);
   const an = (id, lojaId, plano, titulo = '', texto = '', img = '', status = 'ativo') => ({ id, lojaId, plano, titulo, texto, img: img && `img/p/${img}.webp`, status, fim: dia(365), cliques: 0, criado: agora - 3 * D });
   const anuncios = [
-    an('an1', 'mare-roxa', 'fachada', 'Açaí do seu jeito', '4 acompanhamentos e 2 frutas grátis', 'acai-morango'),
+    an('an1', 'mare-roxa', 'fachada', 'Açaí do seu jeito', '4 acompanhamentos e 2 frutas grátis', 'smoothie'),
     an('an2', 'forno-do-cais', 'fachada', 'Meio a meio no forno a lenha', 'Escolha 2 sabores e a borda', 'pizza-margherita'),
     an('an3', 'tabuleiro-da-nalva', 'fachada', 'Acarajé quentinho', 'Frito na hora, no dendê', 'acaraje-camarao'),
     an('an4', 'panela-do-paraguacu', 'fachada', 'Moqueca para dividir', '10% a menos com o cupom MARE10', 'moqueca-camarao'),
@@ -213,7 +213,7 @@ function criarSemente() {
     { de: 'cliente', txt: 'Oi! Dá para mandar a granola separada?', em: agora - 3 * MIN }] }];
 
   return {
-    versao: 1, proxPedido: 1006, usuarios, lojas, anuncios, cupons, avaliacoes, pedidos, conversas,
-    config: { aprovarLojas: true, precoFachada: 79, precoTopo: 39, fotoLado: 640, fotoKB: 45, maxProdutos: 40 }
+    versao: 1, revisao: 2, proxPedido: 1006, usuarios, lojas, anuncios, cupons, avaliacoes, pedidos, conversas,
+    config: { aprovarLojas: true, precoFachada: 79, precoTopo: 39, fotoLado: 1080, fotoKB: 110, maxProdutos: 40 }
   };
 }

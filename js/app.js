@@ -26,7 +26,7 @@ function desenhar() {
   document.body.dataset.rota = nome;
   if (nome !== 'buscar') $('#busca').value = '';
   const h = $('#app h1')?.textContent;
-  document.title = h && nome !== 'inicio' ? `${h} | Maragô` : 'Maragô, delivery de Maragogipe';
+  document.title = h && nome !== 'inicio' ? `${h} | Maragogipe Food` : 'Maragogipe Food: delivery na sua cidade';
   scrollTo(0, mesma ? y : 0);
   if (!mesma && ultima) $('#app').focus({ preventScroll: true });
   ultima = location.hash;
@@ -53,6 +53,36 @@ addEventListener('storage', e => {
   const form = rota()[0] === 'painel' && ['loja', 'divulgacao', 'cupons'].includes(rota()[1]) || rota()[0] === 'conta' || rota()[1] === 'ajustes';
   if ($('#janela').open || digitando || form) topo(); else desenhar();
 });
+
+/* Puxar a tela para baixo recarrega a página, como nos aplicativos. */
+(() => {
+  const el = $('#puxar'), LIMITE = 70;
+  let y0 = null, x0 = 0, puxando = false, dist = 0;
+  const soltar = () => { y0 = null; puxando = false; dist = 0; el.classList.remove('vai', 'pronto'); el.style.translate = ''; };
+  addEventListener('touchstart', e => {
+    const livre = scrollY <= 0 && e.touches.length === 1 && !$('#janela').open && !e.target.closest('.msgs, .clista, input, textarea, select');
+    y0 = livre ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; puxando = false; dist = 0;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!puxando) {
+      if (dy < -5 || dx > 10 && dx > dy || e.touches.length > 1) { y0 = null; return; }
+      if (dy < 10) return;
+      puxando = true; el.classList.add('vai');
+    }
+    if (e.cancelable) e.preventDefault();
+    dist = Math.max(0, Math.min(110, dy * .5));
+    el.style.translate = `-50% ${dist}px`; el.style.setProperty('--giro', dist * 3 + 'deg');
+    el.classList.toggle('pronto', dist >= LIMITE);
+  }, { passive: false });
+  addEventListener('touchend', () => {
+    if (!puxando || dist < LIMITE) return soltar();
+    y0 = null; el.classList.add('girando'); el.style.translate = `-50% ${LIMITE}px`;
+    setTimeout(() => location.reload(), 350);
+  });
+  addEventListener('touchcancel', soltar);
+})();
 
 FORMS.buscar = d => { location.hash = '#/buscar/' + encodeURIComponent(d.q.trim()); };
 $('#janela').addEventListener('click', e => { if (e.target.id === 'janela') fecharJanela(); });

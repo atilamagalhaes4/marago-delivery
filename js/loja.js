@@ -3,19 +3,12 @@ const VISTAS = {};
 const filtros = { ordem: 'padrao', gratis: false, abertas: false, favs: false };
 
 /* ---------- Início ---------- */
-const TELHADOS = [
-  'M0 60V34h40V22h50V8h120v14h50v12h40v26z',
-  'M0 60V36h30c30 0 30-26 60-28C110 6 130 2 150 2s40 4 60 6c30 2 30 28 60 28h30v24z',
-  'M0 60V30h20L150 4l130 26h20v30z',
-  'M0 60V26h14V10h14v16h108V8h28v18h108V10h14v16h14v34z'
-];
-function fachada(a, i, previa = false) {
-  const l = loja(a.lojaId), cor = a.cor || l.cor;
-  const dentro = `<svg class="telhado" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TELHADOS[i % 4]}"/></svg>
-    <span class="parede"><span class="placa">${esc(l.nome)}</span><span class="arco arco${i % 3}">${foto(a.img || l.capa)}</span>
-    <strong>${esc(a.titulo)}</strong><span class="fala">${esc(a.texto)}</span></span>`;
-  return previa ? `<div class="fachada" style="${varCor(cor)}">${dentro}</div>` : `<a class="fachada" style="${varCor(cor)}" href="#/loja/${l.id}" data-ac="abrir-anuncio" data-id="${a.id}">${dentro}</a>`;
+function banner(a, previa = false) {
+  const l = loja(a.lojaId);
+  const dentro = `${foto(a.img || l.capa, '', a.img ? '(max-width: 820px) 92vw, 600px' : '950px').replace('loading="lazy"', 'loading="eager"').replace('async', 'sync')}<span class="btexto"><span class="bloja">${logo(l, 'mini')}${esc(l.nome)}</span><strong>${esc(a.titulo)}</strong><span class="fala">${esc(a.texto)}</span><span class="bver">Ver cardápio</span></span><small>Publicidade</small>`;
+  return previa ? `<div class="banner">${dentro}</div>` : `<a class="banner" href="#/loja/${l.id}" data-ac="abrir-anuncio" data-id="${a.id}">${dentro}</a>`;
 }
+const setas = alvo => `<span class="setas"><button class="seta" data-ac="rolar" data-alvo="${alvo}" data-d="-1" aria-label="Anteriores">${ico('voltar')}</button><button class="seta" data-ac="rolar" data-alvo="${alvo}" data-d="1" aria-label="Próximos">${ico('avancar')}</button></span>`;
 function cartaoLoja(l) {
   const ab = aberta(l), fav = eu()?.favs.includes(l.id);
   return `<li class="loja ${ab ? '' : 'fechada'}"><a href="#/loja/${l.id}">${logo(l)}<span class="dados">
@@ -42,12 +35,10 @@ function cartaoProduto(l, x, comLoja = true) {
 VISTAS.inicio = () => {
   const ads = DB.anuncios.filter(a => a.plano === 'fachada' && anuncioNoAr(a));
   const promos = visiveis().flatMap(l => l.produtos.filter(x => x.ativo && x.de).map(x => [l, x]));
-  return `${ads.length ? `<section class="rua" aria-label="Anúncios"><div class="largura ruatopo"><h1>O que tem de bom na rua hoje</h1><span class="linha"><a href="#/anuncie">Publicidade</a>
-      <button class="seta" data-ac="rolar" data-d="-1" aria-label="Anúncios anteriores">${ico('voltar')}</button><button class="seta" data-ac="rolar" data-d="1" aria-label="Próximos anúncios">${ico('avancar')}</button></span></div>
-      <div class="casas">${ads.map((a, i) => fachada(a, i)).join('')}</div></section>` : ''}
-    <div class="largura">
-    <nav class="cats" aria-label="Categorias">${CATEGORIAS.map(([c, f]) => `<a href="#/c/${encodeURIComponent(c)}"><img src="img/p/${f}.webp" alt="" width="76" height="76">${c}</a>`).join('')}</nav>
-    ${promos.length ? `<section><h2>Baixou o preço</h2><div class="trilho">${promos.map(([l, x]) => cartaoProduto(l, x)).join('')}</div></section>` : ''}
+  return `<div class="largura"><h1 class="sr">Delivery em Maragogipe</h1>
+    ${ads.length ? `<section class="destaques" aria-label="Anúncios"><div class="banners" id="banners">${ads.map(a => banner(a)).join('')}</div>${setas('banners')}</section>` : ''}
+    <nav class="cats" aria-label="Categorias">${CATEGORIAS.map(([c, f]) => `<a href="#/c/${encodeURIComponent(c)}"><img src="img/p/m/${f}.webp" alt="" width="84" height="84">${c}</a>`).join('')}</nav>
+    ${promos.length ? `<section><div class="linha entre cabsec"><h2>Ofertas do dia</h2>${setas('ofertas')}</div><div class="trilho" id="ofertas">${promos.map(([l, x]) => cartaoProduto(l, x)).join('')}</div></section>` : ''}
     <section><h2>Lojas</h2>${barraFiltros()}<div id="lista">${listaLojas(visiveis())}</div></section></div>`;
 };
 VISTAS.c = (cat) => `<div class="largura"><a class="volta" href="#/">${ico('voltar')} Início</a><h1>${esc(cat)}</h1>${barraFiltros()}<div id="lista" data-cat="${esc(cat)}">${listaLojas(visiveis().filter(l => l.cat === cat))}</div></div>`;
@@ -61,13 +52,16 @@ VISTAS.buscar = (q = '') => {
     ${ls.length ? `<h2>Lojas</h2><ul class="lojas">${ls.map(cartaoLoja).join('')}</ul>` : ''}
     ${ps.length + ls.length ? '' : vazio('Não achamos nada com esse nome', 'Tente uma palavra mais curta, como “açaí” ou “pizza”.', '<a class="btn" href="#/">Ver todas as lojas</a>')}</div>`;
 };
-VISTAS.anuncie = () => `<div class="largura estreita"><h1>Sua loja na rua principal</h1><p class="lide">As fachadas no topo da tela inicial são anúncios pagos. Quem tem loja no Maragô pode pedir o seu pelo painel.</p>
-  <img class="larga" src="img/capa/maragogipe.webp" alt="Casario colorido na Praça Seabra, em Maragogipe" width="1200" height="400">
-  <dl class="planos"><div><dt>Fachada na tela inicial</dt><dd>${brl(DB.config.precoFachada)} por semana. Sua casa na rua, com foto, frase e a cor da sua marca.</dd></div><div><dt>Topo da lista</dt><dd>${brl(DB.config.precoTopo)} por semana. Sua loja aparece antes das outras, com o selo “Patrocinado”.</dd></div></dl>
+VISTAS.anuncie = () => {
+  const ex = DB.anuncios.find(a => a.plano === 'fachada' && anuncioNoAr(a));
+  return `<div class="largura estreita"><h1>Anuncie para a cidade toda</h1><p class="lide">Os banners no topo da tela inicial são anúncios pagos. Quem tem loja no Maragogipe Food pode pedir o seu pelo painel.</p>
+  ${ex ? `<div class="exemplo">${banner(ex, true)}</div>` : ''}
+  <dl class="planos"><div><dt>Banner na tela inicial</dt><dd>${brl(DB.config.precoFachada)} por semana. Foto grande, chamada e link direto para o seu cardápio.</dd></div><div><dt>Topo da lista</dt><dd>${brl(DB.config.precoTopo)} por semana. Sua loja aparece antes das outras, com o selo “Patrocinado”.</dd></div></dl>
   <a class="btn" href="${minhaLoja() ? '#/painel/divulgacao' : '#/cadastro/empresa'}">${minhaLoja() ? 'Pedir um anúncio' : 'Cadastrar minha loja'}</a></div>`;
+};
 
 ACOES['abrir-anuncio'] = el => { mudar(d => { const a = d.anuncios.find(a => a.id === el.dataset.id); if (a) a.cliques++; }); location.hash = el.getAttribute('href'); };
-ACOES.rolar = el => { const c = $('.casas'); c.scrollBy({ left: +el.dataset.d * c.clientWidth * .7, behavior: 'smooth' }); };
+ACOES.rolar = el => { const c = $('#' + el.dataset.alvo); c.scrollBy({ left: +el.dataset.d * c.clientWidth * .9, behavior: 'smooth' }); };
 const relistar = () => { const c = $('#lista')?.dataset.cat; $('#lista').innerHTML = listaLojas(visiveis().filter(l => !c || l.cat === c)); };
 ACOES.filtro = el => {
   const k = el.dataset.k;
@@ -93,7 +87,7 @@ VISTAS.loja = id => {
   const prods = l.produtos.filter(x => x.ativo), cats = [...new Set(prods.map(x => x.cat))], ab = aberta(l), n = nota(id);
   const cup = DB.cupons.filter(c => c.lojaId === id && c.ativo), fav = u?.favs.includes(id);
   const avs = DB.avaliacoes.filter(a => a.lojaId === id).sort((a, b) => b.em - a.em);
-  return `<article class="pagloja" style="${varCor(l.cor)}"><div class="capa">${imgOk(l.capa) ? `<img src="${imgOk(l.capa)}" alt="">` : ''}</div><div class="largura">
+  return `<article class="pagloja" style="${varCor(l.cor)}"><div class="capa">${imgOk(l.capa) ? foto(l.capa, '', '100vw') : ''}</div><div class="largura">
     <header class="cabloja">${logo(l, 'grande')}<div class="cabtxt"><h1>${esc(l.nome)}</h1><p>${esc(l.sobre)}</p></div>
       <div class="linha"><button class="fav solto ${fav ? 'on' : ''}" data-ac="favoritar" data-id="${id}" aria-pressed="${!!fav}" aria-label="Favoritar">${ico('coracao')}</button>
       ${u?.lojaId === id ? '<a class="btn claro" href="#/painel/cardapio">Editar cardápio</a>' : `<a class="btn claro" href="#/conversa/${id}">${ico('chat')} Conversar</a>`}</div></header>
@@ -117,7 +111,7 @@ function abrirProduto(lojaId, pid, editar = null) {
   aberto = { l, x, qtd: editar?.qtd || 1, editar: editar?.id || '' };
   const marcado = (gr, i) => editar?.sel.some(s => s.g === gr.nome && s.i === i.nome) ? 'checked' : '';
   const regra = gr => gr.modo === 'maior' && gr.max > 1 ? `Escolha até ${gr.max}. Vale o preço do mais caro` : gr.gratis ? `${gr.gratis} grátis, até ${gr.max} no total` : gr.min === gr.max ? `Escolha ${gr.max}` : gr.min ? `Escolha de ${gr.min} a ${gr.max}` : `Opcional, até ${gr.max}`;
-  janela(`<form id="fprod" data-form="por-na-sacola"><div class="jfoto">${foto(x.img, x.nome)}</div><div class="jopc">
+  janela(`<form id="fprod" data-form="por-na-sacola"><div class="jfoto">${foto(x.img, x.nome, '(max-width: 820px) 100vw, 830px')}</div><div class="jopc">
     <h2>${esc(x.nome)}</h2><p>${esc(x.desc)}</p>${x.maior18 ? '<p class="faixa">Venda só para maiores de 18 anos.</p>' : ''}
     ${x.grupos.map((gr, gi) => `<fieldset data-g="${gi}"><legend><span>${esc(gr.nome)}</span><small>${regra(gr)}</small>${gr.min ? '<em>Obrigatório</em>' : ''}</legend>
       ${gr.itens.map((i, ii) => `<label class="opc"><span>${esc(i.nome)}</span>${i.preco ? `<small>${gr.modo === 'maior' ? '' : '+ '}${brl(i.preco)}</small>` : ''}<input type="${gr.max === 1 && gr.min === 1 ? 'radio' : 'checkbox'}" name="g${gi}" value="${ii}" data-mu="opcao" ${marcado(gr, i)}></label>`).join('')}</fieldset>`).join('')}

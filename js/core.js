@@ -27,10 +27,24 @@ let DB;
 function carregar() {
   try {
     const d = JSON.parse(localStorage.getItem(CHAVE_DB));
-    if (d && d.versao === 1) { DB = d; return; }
+    if (d && d.versao === 1) { DB = atualizarDados(d); return; }
   } catch { /* dados corrompidos: recomeça com os exemplos */ }
   DB = criarSemente();
   try { localStorage.setItem(CHAVE_DB, JSON.stringify(DB)); } catch { /* navegação sem armazenamento */ }
+}
+/* Quem já usou a versão anterior recebe os produtos e limites novos sem perder o que criou. */
+function atualizarDados(d) {
+  if (d.revisao >= 2) return d;
+  const s = criarSemente(), antigos = ['Açaí com tudo à parte', 'Vitamina de frutas vermelhas', 'Temaki'];
+  for (const l of d.lojas) {
+    const novos = s.lojas.find(x => x.id === l.id)?.produtos;
+    if (novos) l.produtos = l.produtos.map(x => antigos.includes(x.nome) && novos.find(y => y.id === x.id) || x);
+  }
+  if (d.config.fotoLado === 640 && d.config.fotoKB === 45) Object.assign(d.config, { fotoLado: 1080, fotoKB: 110 });
+  const ac = d.anuncios.find(a => a.id === 'an1');
+  if (ac?.img === 'img/p/acai-morango.webp') ac.img = 'img/p/smoothie.webp';
+  d.revisao = 2;
+  return d;
 }
 /* Relê antes de gravar para não apagar o que outra aba acabou de salvar. */
 function mudar(fn) {
@@ -159,7 +173,7 @@ function totalNaoLidas(lado) {
 
 /* ---------- Ícones e logos ---------- */
 const TRACO = {
-  casa: '<path d="M3 21V9h3V6h3V3h6v3h3v3h3v12z"/><path d="M10 21v-6a2 2 0 0 1 4 0v6"/>',
+  casa: '<path d="M4 11v10h16V11M2 12l10-9 10 9"/><path d="M10 21v-6h4v6"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   sacola: '<path d="M5 8h14l1 13H4z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
   recibo: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
@@ -191,7 +205,7 @@ const GLIFOS = {
   pastel: '<path d="M7 32C7 14 41 14 41 32z"/><path d="M7 32q3 5 6 0 3 5 6 0 2 5 5 0 3 5 6 0 2 5 5 0 3 5 6 0"/>',
   fire: '<path d="M24 5c3 9 13 13 13 24a13 13 0 0 1-26 0c0-6 4-9 6-13 2 3 3 4 5 5 2-5 2-10 2-16z"/><path d="M24 41c-8-5-4-10 0-14 4 4 8 9 0 14z"/>',
   glass: '<path d="M10 9h28L24 26zM24 26v14M15 41h18"/><path d="M15 15h18"/>',
-  loja: '<path d="M8 41V20h6v-6h6V8h8v6h6v6h6v21z"/><path d="M19 41V31a5 5 0 0 1 10 0v10"/>'
+  loja: '<path d="M9 21v20h30V21M6 21l4-13h28l4 13z"/><path d="M19 41V30h10v11"/>'
 };
 function logo(l, cls = '') {
   const foto = imgOk(l.logo);
@@ -202,7 +216,12 @@ function avatar(u, cls = '') {
   const f = imgOk(u.foto);
   return `<span class="avatar ${cls}">${f ? `<img src="${f}" alt="">` : esc((u.nome || '?').trim()[0].toUpperCase())}</span>`;
 }
-const foto = (src, alt = '') => imgOk(src) ? `<img src="${imgOk(src)}" alt="${esc(alt)}" loading="lazy">` : `<span class="semfoto">${ico('camera')}</span>`;
+function foto(src, alt = '', tamanho = '200px') {
+  const s = imgOk(src), m = s.match(/^img\/(p|capa)\/([\w-]+\.webp)$/);
+  if (!s) return `<span class="semfoto">${ico('camera')}</span>`;
+  const jogo = m ? ` srcset="img/${m[1]}/m/${m[2]} ${m[1] === 'p' ? 560 : 1000}w, ${s} ${m[1] === 'p' ? 1280 : 2400}w" sizes="${tamanho}"` : '';
+  return `<img src="${s}"${jogo} alt="${esc(alt)}" loading="lazy" decoding="async">`;
+}
 
 /* ---------- Fotos: corta, reduz e comprime até caber no limite ---------- */
 async function comprimir(arquivo, proporcao = 4 / 3, lado = DB.config.fotoLado, limiteKB = DB.config.fotoKB) {
@@ -291,7 +310,7 @@ document.addEventListener('change', async e => {
   if (e.target.matches('[data-foto]')) {
     const c = e.target.closest('.campofoto'), prop = +c.dataset.prop;
     try {
-      const s = await comprimir(e.target.files[0], prop, prop > 2 ? 1000 : prop === 1 ? 256 : DB.config.fotoLado);
+      const s = await comprimir(e.target.files[0], prop, prop > 2 ? 1600 : prop === 1 ? 400 : DB.config.fotoLado);
       $('input[type=hidden]', c).value = s; $('.previa', c).innerHTML = foto(s);
       $('[data-info]', c).textContent = `Foto pronta: ${Math.round(s.length / 1024)} KB.`;
     } catch (er) { aviso(er.message, 'erro'); }
