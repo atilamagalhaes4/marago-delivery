@@ -24,4 +24,8 @@ Por não ter servidor, o login serve só para a demonstração e não protege da
 | `js/painel.js` | Painel da empresa e administração |
 | `js/app.js` | Rotas e sincronização entre abas |
 
+## Como contribuir
+
+Encontrou um erro ou tem uma ideia? Abra uma [issue](https://github.com/atilamagalhaes4/marago-delivery/issues) ou mande um pull request.
+
 As empresas são fictícias. Veja os [créditos das fotos](CREDITOS.md).
