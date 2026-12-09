@@ -10,6 +10,15 @@ Demonstração de um site de delivery para Maragogipe (BA): várias lojas em um 
 - **Empresa:** receber e andar com os pedidos, editar cardápio, fotos, complementos, cor, capa, horário e cupons, responder clientes e pedir anúncios. Também pode comprar das outras lojas.
 - **Administração:** aprovar lojas e anúncios, ordenar os banners da tela inicial, gerenciar contas, limitar o tamanho das fotos e fazer cópia de segurança.
 
+## Como rodar no computador
+
+1. Baixe o projeto: `git clone https://github.com/atilamagalhaes4/marago-delivery.git`
+2. Abra a pasta e sirva os arquivos com qualquer servidor simples, por exemplo:
+   `python -m http.server 8000`
+3. Acesse `http://localhost:8000` no navegador.
+
+Também funciona abrindo o `index.html` direto, mas o servidor evita bloqueios do navegador com arquivos locais.
+
 ## Como funciona
 
 HTML, CSS e JavaScript puros, sem instalação nem servidor. Os dados ficam no `localStorage` do navegador de cada pessoa: pedidos e mensagens passam entre abas do mesmo navegador, mas não entre aparelhos. As fotos enviadas são cortadas e comprimidas antes de salvar.
